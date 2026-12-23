@@ -394,6 +394,150 @@
             background-color: #F8FAFC;
             color: var(--primary);
         }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .status-pendente { background: #FEF3C7; color: #92400E; }
+        .status-aprovada { background: #D1FAE5; color: #065F46; }
+        .status-rejeitada { background: #FDEDEC; color: #B91C1C; }
+        .status-paga { background: #DBEAFE; color: #1E40AF; }
+
+        .review-note {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-actions button {
+            flex: 1;
+            min-width: 90px;
+            padding: 9px 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #FFF;
+            transition: filter 0.2s;
+        }
+
+        .card-actions button:hover { filter: brightness(1.12); }
+        .btn-approve { background: var(--success); }
+        .btn-reject { background: #D32F2F; }
+        .btn-paid { background: #2563EB; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #FFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card .summary-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .summary-card .summary-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .summary-pastoral {
+            background: #FFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        .summary-pastoral h3 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .summary-pastoral ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 6px 20px;
+            font-size: 0.9rem;
+        }
+
+        .summary-pastoral li {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #F0F4F8;
+            padding: 5px 0;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: stretch;
+            margin-bottom: 25px;
+        }
+
+        .admin-toolbar .search-box {
+            flex: 1;
+            min-width: 260px;
+            margin-bottom: 0;
+        }
+
+        .admin-toolbar select {
+            width: auto;
+            min-width: 170px;
+            background-color: #FFF;
+            box-shadow: var(--shadow);
+        }
+
+        .forgot-password {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .forgot-password:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -421,6 +565,7 @@
                 <input type="password" id="login-pass" placeholder="Senha">
             </div>
             <button type="button" id="btn-login-submit" class="btn-primary" style="width: 100%;">Entrar no Sistema</button>
+            <a href="#" id="link-forgot-password" class="forgot-password">Esqueci minha senha</a>
 
             <p id="login-error" class="hidden"></p>
         </div>
@@ -504,9 +649,21 @@
             <section id="screen-receive" class="screen-content hidden">
                 <h2>Prestações Recebidas</h2>
 
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input type="text" id="search-input" placeholder="Pesquisar por solicitante, pastoral ou descrição..." onkeyup="filterExpenses()">
+                <div id="admin-summary"></div>
+
+                <div class="admin-toolbar">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                        <input type="text" id="search-input" placeholder="Pesquisar por solicitante, pastoral ou descrição..." onkeyup="filterExpenses()">
+                    </div>
+                    <select id="status-filter" onchange="filterExpenses()" aria-label="Filtrar por status">
+                        <option value="">Todos os status</option>
+                        <option value="pendente">Pendente</option>
+                        <option value="aprovada">Aprovada</option>
+                        <option value="rejeitada">Rejeitada</option>
+                        <option value="paga">Paga</option>
+                    </select>
+                    <button type="button" class="btn-primary" onclick="exportExpensesCSV()">Exportar CSV</button>
                 </div>
 
                 <div id="admin-cards" class="cards-grid"></div>
@@ -581,6 +738,7 @@
         let currentUser = null;
         let userProfile = null;
         let allReceivedExpenses = [];
+        let filteredExpenses = [];
 
         // DOM Elements
         const loginScreen = document.getElementById('login-screen');
@@ -652,6 +810,29 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (btnLoginSubmit) {
                 btnLoginSubmit.addEventListener('click', window.executeLogin);
+            }
+
+            const linkForgot = document.getElementById('link-forgot-password');
+            if (linkForgot) {
+                linkForgot.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('login-user').value.trim();
+                    if (!email || !email.includes('@') || !email.includes('.')) {
+                        showLoginError('Informe o seu e-mail no campo acima para receber o link de redefinição de senha.');
+                        return;
+                    }
+                    if (!supabaseClient) {
+                        showLoginError('Erro: O SDK do Supabase não pôde ser carregado. Verifique sua conexão.');
+                        return;
+                    }
+                    const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+                    if (error) {
+                        showLoginError(`Erro ao enviar o e-mail de redefinição: ${error.message}`);
+                    } else {
+                        loginError.classList.add('hidden');
+                        alert('Enviamos um link de redefinição de senha para o seu e-mail. Verifique também a caixa de spam.');
+                    }
+                });
             }
 
             const inputs = [document.getElementById('login-user'), document.getElementById('login-pass')];
@@ -762,7 +943,8 @@
                     amount: parseFloat(document.getElementById('value').value),
                     description: document.getElementById('description').value,
                     file_url: publicUrlData.publicUrl,
-                    file_name: file.name
+                    file_name: file.name,
+                    status: 'pendente'
                 }]);
 
                 if (dbError) throw dbError;
@@ -804,7 +986,56 @@
             }
         }
 
+        const STATUS_LABELS = {
+            pendente: 'Pendente',
+            aprovada: 'Aprovada',
+            rejeitada: 'Rejeitada',
+            paga: 'Paga'
+        };
+
+        function expenseStatus(exp) {
+            return STATUS_LABELS[exp.status] ? exp.status : 'pendente';
+        }
+
+        function formatBRL(value) {
+            return (parseFloat(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function renderAdminSummary() {
+            const container = document.getElementById('admin-summary');
+            if (!container) return;
+            const totals = { geral: 0, pendente: 0, aprovada: 0, paga: 0 };
+            const porPastoral = {};
+            allReceivedExpenses.forEach(exp => {
+                const amount = parseFloat(exp.amount) || 0;
+                const status = expenseStatus(exp);
+                totals.geral += amount;
+                if (totals[status] !== undefined) totals[status] += amount;
+                if (status === 'aprovada' || status === 'paga') {
+                    const pastoral = exp.pastoral || 'Sem pastoral';
+                    porPastoral[pastoral] = (porPastoral[pastoral] || 0) + amount;
+                }
+            });
+            const pastoralItems = Object.keys(porPastoral).sort().map(pastoral =>
+                `<li><span>${pastoral}</span><strong>${formatBRL(porPastoral[pastoral])}</strong></li>`
+            ).join('');
+            container.innerHTML = `
+                <div class="summary-grid">
+                    <div class="summary-card"><div class="summary-label">Total geral</div><div class="summary-value">${formatBRL(totals.geral)}</div></div>
+                    <div class="summary-card"><div class="summary-label">Total pendente</div><div class="summary-value">${formatBRL(totals.pendente)}</div></div>
+                    <div class="summary-card"><div class="summary-label">Total aprovado</div><div class="summary-value">${formatBRL(totals.aprovada)}</div></div>
+                    <div class="summary-card"><div class="summary-label">Total pago</div><div class="summary-value">${formatBRL(totals.paga)}</div></div>
+                </div>
+                <div class="summary-pastoral">
+                    <h3>Total por pastoral (apenas aprovadas e pagas)</h3>
+                    ${pastoralItems ? `<ul>${pastoralItems}</ul>` : '<p style="color:var(--text-muted); font-size:0.9rem;">Nenhuma prestação aprovada ou paga ainda.</p>'}
+                </div>
+            `;
+        }
+
         function displayAdminExpenses(expensesList) {
+            filteredExpenses = expensesList;
+            renderAdminSummary();
             const adminCardsContainer = document.getElementById('admin-cards');
             adminCardsContainer.innerHTML = '';
             if (expensesList.length === 0) {
@@ -818,16 +1049,64 @@
 
         function filterExpenses() {
             const term = document.getElementById('search-input').value.toLowerCase();
-            const filtered = allReceivedExpenses.filter(exp => 
-                (exp.username && exp.username.toLowerCase().includes(term)) ||
-                (exp.pastoral && exp.pastoral.toLowerCase().includes(term)) ||
-                (exp.description && exp.description.toLowerCase().includes(term))
-            );
+            const statusFilter = document.getElementById('status-filter').value;
+            const filtered = allReceivedExpenses.filter(exp => {
+                const matchesTerm = !term ||
+                    (exp.username && exp.username.toLowerCase().includes(term)) ||
+                    (exp.pastoral && exp.pastoral.toLowerCase().includes(term)) ||
+                    (exp.description && exp.description.toLowerCase().includes(term));
+                const matchesStatus = !statusFilter || expenseStatus(exp) === statusFilter;
+                return matchesTerm && matchesStatus;
+            });
             displayAdminExpenses(filtered);
         }
 
+        window.reviewExpense = async function(id, status) {
+            const labels = { aprovada: 'aprovar', rejeitada: 'rejeitar', paga: 'marcar como paga' };
+            const note = prompt(`Observação do gestor ao ${labels[status] || status} (opcional):`, '');
+            if (note === null) return;
+            const { error } = await supabaseClient
+                .from('expenses')
+                .update({ status: status, review_note: note.trim() || null })
+                .eq('id', id);
+            if (error) {
+                alert('Erro ao atualizar a prestação: ' + error.message);
+                return;
+            }
+            await renderExpenses();
+            filterExpenses();
+        };
+
+        window.exportExpensesCSV = function() {
+            const rows = [['data', 'solicitante', 'pastoral', 'descrição', 'valor', 'status', 'observação']];
+            filteredExpenses.forEach(exp => {
+                rows.push([
+                    exp.expense_date ? exp.expense_date.split('-').reverse().join('/') : '',
+                    exp.username || '',
+                    exp.pastoral || '',
+                    exp.description || '',
+                    (parseFloat(exp.amount) || 0).toFixed(2).replace('.', ','),
+                    STATUS_LABELS[expenseStatus(exp)],
+                    exp.review_note || ''
+                ]);
+            });
+            const csv = rows
+                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+                .join('\r\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'prestacoes-de-contas.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        };
+
         function createCardHTML(exp, showUser = false) {
             const dateFmt = exp.expense_date ? exp.expense_date.split('-').reverse().join('/') : '';
+            const status = expenseStatus(exp);
             return `
                 <div class="request-card">
                     <div>
@@ -835,13 +1114,23 @@
                             <span class="pastoral-tag">${exp.pastoral}</span>
                             <span class="date-tag">${dateFmt}</span>
                         </header>
+                        <span class="status-badge status-${status}">${STATUS_LABELS[status]}</span>
                         ${showUser ? `<div class="user-badge">Solicitante: <strong>${exp.username}</strong></div>` : ''}
-                        <div class="value">R$ ${parseFloat(exp.amount).toFixed(2)}</div>
+                        <div class="value">${formatBRL(exp.amount)}</div>
                         <div class="desc">${exp.description}</div>
+                        ${exp.review_note ? `<div class="review-note"><strong>Observação do gestor:</strong> ${exp.review_note}</div>` : ''}
                     </div>
-                    <a href="${exp.file_url}" target="_blank" class="btn-attachment">
-                        📎 Visualizar Anexo (${exp.file_name})
-                    </a>
+                    <div>
+                        <a href="${exp.file_url}" target="_blank" class="btn-attachment">
+                            📎 Visualizar Anexo (${exp.file_name})
+                        </a>
+                        ${showUser ? `
+                        <div class="card-actions">
+                            <button type="button" class="btn-approve" onclick="reviewExpense('${exp.id}', 'aprovada')">Aprovar</button>
+                            <button type="button" class="btn-reject" onclick="reviewExpense('${exp.id}', 'rejeitada')">Rejeitar</button>
+                            <button type="button" class="btn-paid" onclick="reviewExpense('${exp.id}', 'paga')">Marcar como paga</button>
+                        </div>` : ''}
+                    </div>
                 </div>
             `;
         }
